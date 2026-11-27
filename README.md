@@ -6,18 +6,18 @@
 
 [![CI](https://github.com/lorenzocaputodev/Windows-VM-Advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/lorenzocaputodev/Windows-VM-Advisor/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/lorenzocaputodev/Windows-VM-Advisor)](https://github.com/lorenzocaputodev/Windows-VM-Advisor/releases/latest) [![License](https://img.shields.io/github/license/lorenzocaputodev/Windows-VM-Advisor)](LICENSE) ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE)
 
-A lightweight Windows tool that inspects the current PC, evaluates virtualization readiness, ranks practical guest OS options, and generates clear result files for manual VM setup in **VMware Workstation** or **Oracle VirtualBox**. It runs fully locally, and rankings depend only on the hardware, not on what is running at the moment.
+A Windows tool that checks whether your PC is ready for virtual machines, ranks the guest operating systems that suit it, and writes result files to help you set up a VM by hand in **VMware Workstation** or **Oracle VirtualBox**. It runs entirely on your PC, and rankings depend only on the hardware, not on what is running at the moment.
 
 ---
 
 ## ✅ What it does
 
-- Inspects the current Windows host for VM-relevant hardware and system details
-- Evaluates practical VM readiness with clear blockers, limitations, and takeaways
-- Ranks sensible guest OS options using a simple local ruleset
-- Suggests practical starting VM profiles for usable guests
-- Identifies the best storage location for VM files when multiple drives are available
-- Writes clean user-facing output files plus a stable `Details.json`
+- Reads the hardware and system details that matter for VMs
+- Says whether the PC is ready for VMs, with blockers, limitations, and a short takeaway
+- Ranks guest operating systems with a set of local rules
+- Suggests starting VM settings for each guest that can run
+- Picks the best drive for VM files when there is more than one
+- Writes readable text reports plus a `Details.json` with a fixed format
 
 ---
 
@@ -36,10 +36,10 @@ You can also launch it from PowerShell:
 
 ### Public options
 
-- `-Guest auto|windows|linux` — bias the ranking toward a guest family (default `auto`)
-- `-Mode light|balanced|performance` — how generous the suggested VM profiles are (default `balanced`)
-- `-Hypervisor auto|vmware|virtualbox` — preferred hypervisor; the tool falls back to the other one if yours is blocked or clearly worse (default `auto`)
-- `-ResultsRoot <path>` — where to write results
+- `-Guest auto|windows|linux`: bias the ranking toward a guest family (default `auto`)
+- `-Mode light|balanced|performance`: how generous the suggested VM profiles are (default `balanced`)
+- `-Hypervisor auto|vmware|virtualbox`: preferred hypervisor; the tool falls back to the other one if yours is blocked or clearly worse (default `auto`)
+- `-ResultsRoot <path>`: where to write results
 
 ### Examples
 
@@ -79,11 +79,11 @@ If the project folder is read-only (for example under `Program Files`), results 
 
 Each run generates:
 
-- `System-Info.txt` — hardware, firmware, storage, hypervisor, and Windows feature summary
-- `VM-Readiness.txt` — readiness state, blockers, limitations, checks, and takeaway
-- `ISO-Recommendations.txt` — ranked guest list with best-fit guidance
-- `VM-Profiles.txt` — suggested starting VM settings for usable guests
-- `Details.json` — stable machine-readable output
+- `System-Info.txt`: hardware, firmware, storage, hypervisor, and Windows feature summary
+- `VM-Readiness.txt`: readiness state, blockers, limitations, checks, and takeaway
+- `ISO-Recommendations.txt`: ranked guest list with best-fit guidance
+- `VM-Profiles.txt`: suggested starting VM settings for usable guests
+- `Details.json`: machine-readable output with a fixed format
 
 Sample files for all five outputs are in [`examples/`](examples/).
 
@@ -117,7 +117,7 @@ Sample files for all five outputs are in [`examples/`](examples/).
 ### Unix-like / BSD
 - FreeBSD
 
-**Note:** leaner or specialized Windows variants such as LTSC or IoT can still make sense in specific scenarios, but they are intentionally kept out of the main catalog to keep the tool simple and focused.
+**Note:** Windows variants such as LTSC or IoT can make sense in specific cases, but they are left out of the catalog to keep the tool simple.
 
 ---
 
@@ -165,42 +165,38 @@ powershell -ExecutionPolicy Bypass -File .\scripts\validate-sample-report.ps1
 
 Further technical documentation:
 
-- `docs/architecture.md` — runtime structure and layering
-- `docs/data-model.md` — `Details.json` contract and field layout
-- `docs/rules.md` — readiness, ranking, and VM profile rules
+- `docs/architecture.md`: runtime structure and layering
+- `docs/data-model.md`: `Details.json` contract and field layout
+- `docs/rules.md`: readiness, ranking, and VM profile rules
 
 ---
 
 ## 📁 Repository structure
 
-- `Windows-VM-Advisor.bat` — main launcher for Windows users
-- `src/entrypoints/Start-Windows-VM-Advisor.ps1` — internal PowerShell entrypoint
-- `src/` — collectors, rules, catalog, output formatters, utilities, and internal CLI
-- `scripts/` — bootstrap, test, lint, validation, and catalog link-check helpers
-- `tests/` — unit and integration tests
-- `schemas/` — JSON schema for `Details.json`
-- `examples/` — sample output files
-- `docs/` — technical documentation
-- `.github/workflows/` — CI workflow
-- `CHANGELOG.md` — release notes
-- `LICENSE` — MIT
+- `Windows-VM-Advisor.bat`: main launcher for Windows users
+- `src/entrypoints/Start-Windows-VM-Advisor.ps1`: internal PowerShell entrypoint
+- `src/`: collectors, rules, catalog, output formatters, utilities, and internal CLI
+- `scripts/`: bootstrap, test, lint, validation, and catalog link-check helpers
+- `tests/`: unit and integration tests
+- `schemas/`: JSON schema for `Details.json`
+- `examples/`: sample output files
+- `docs/`: technical documentation
+- `.github/workflows/`: CI workflow
+- `CHANGELOG.md`: release notes
+- `LICENSE`: MIT
 
 ---
 
 ## 🎯 Scope
 
-Windows-VM-Advisor is not a VM manager.
+Windows-VM-Advisor assesses the PC and does not manage VMs. It answers three questions:
 
-It is a focused assessment tool for answering three practical questions:
-
-1. **Is this Windows host in a good state for VM use?**
-2. **Which guest types make the most sense here?**
-3. **What is a safe and sensible starting profile for each one?**
+1. **Is this Windows PC ready to run VMs?**
+2. **Which guest systems make the most sense here?**
+3. **What settings should each one start with?**
 
 ---
 
 ## 🤖 AI assistance
 
-This project was designed and refined by me, with targeted AI support in selected phases such as code review, refactoring, copy polishing, and visual or technical refinement.
-
-AI was used as a support tool, not as a substitute for my work. Direction, final decisions, validation, and overall quality were handled by me.
+I designed and refined this project. I used AI tools for some tasks, such as code review, refactoring, polishing the text, and visual or technical fixes. The direction, the final decisions, the validation, and the overall quality were mine.
