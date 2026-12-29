@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 ### Fixed
 - With 40 to 52 GB free the report is written instead of stopping with an error.
