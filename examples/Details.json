@@ -1,4 +1,4 @@
-﻿{
+{
     "tool_version":  "1.1.0",
     "generated_at":  "2026-04-21T00:00:00Z",
     "inputs":  {
@@ -27,6 +27,7 @@
                                "memory":  {
                                               "total_gb":  12.0,
                                               "free_gb":  6.5,
+                                              "installed_gb":  12.0,
                                               "module_count":  2
                                           },
                                "storage":  {
@@ -249,7 +250,7 @@
                                 "preferred_hypervisor":  "VMware Workstation",
                                 "vm_profile":  {
                                                    "vcpu":  2,
-                                                   "memory_mb":  4096,
+                                                   "memory_mb":  6144,
                                                    "disk_gb":  48,
                                                    "firmware":  "UEFI",
                                                    "secure_boot":  false,

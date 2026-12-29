@@ -49,7 +49,7 @@ $report = [pscustomobject]@{
     recommendations    = @($assessment.recommendations)
 }
 
-ConvertTo-AdvisorJson -Report $report | Set-Content -Path $detailsPath -Encoding UTF8
+[System.IO.File]::WriteAllText($detailsPath, (ConvertTo-AdvisorJson -Report $report), (New-Object System.Text.UTF8Encoding $false))
 ConvertTo-SystemInfoText -Report $report | Set-Content -Path (Join-Path $examplesRoot 'System-Info.txt') -Encoding UTF8
 ConvertTo-VMReadinessText -Report $report | Set-Content -Path (Join-Path $examplesRoot 'VM-Readiness.txt') -Encoding UTF8
 ConvertTo-IsoRecommendationsText -Report $report | Set-Content -Path (Join-Path $examplesRoot 'ISO-Recommendations.txt') -Encoding UTF8

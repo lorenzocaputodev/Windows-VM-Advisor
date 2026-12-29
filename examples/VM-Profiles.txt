@@ -17,7 +17,7 @@ Best choices:
 
 - Ubuntu LTS [Recommended]
    Hypervisor: VMware Workstation
-   Suggested setup: 2 vCPU, 4096 MB RAM, 48 GB disk, UEFI, Secure Boot Disabled, TPM No, Network NAT
+   Suggested setup: 2 vCPU, 6144 MB RAM, 48 GB disk, UEFI, Secure Boot Disabled, TPM No, Network NAT
    Save VM files on: D:
 
 Usable, but less ideal:
