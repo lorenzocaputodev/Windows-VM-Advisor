@@ -25,7 +25,8 @@
     "enterprise_windows_testing": false,
     "base_score": 66,
     "min_host_ram_gb": 8,
-    "min_free_storage_gb": 64
+    "min_free_storage_gb": 64,
+    "min_vcpu": 2
   },
   {
     "id": "windows-10",
@@ -105,13 +106,15 @@
     "notes": [
       "Mainstream Linux desktop with broad compatibility and support."
     ],
-    "low_end_host_friendly": true,
+    "low_end_host_friendly": false,
     "general_purpose_vm_use": true,
     "security_lab_use": false,
     "enterprise_windows_testing": false,
     "base_score": 70,
-    "min_host_ram_gb": 4,
-    "min_free_storage_gb": 40
+    "min_host_ram_gb": 10,
+    "min_free_storage_gb": 40,
+    "min_vcpu": 2,
+    "min_memory_mb": 6144
   },
   {
     "id": "debian-stable",

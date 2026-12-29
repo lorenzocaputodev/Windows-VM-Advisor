@@ -543,6 +543,8 @@ function Get-IsoRecommendations {
             base_score                 = [int](@($catalogEntry.base_score)[0])
             min_host_ram_gb            = [double](@($catalogEntry.min_host_ram_gb)[0])
             min_free_storage_gb        = [double](@($catalogEntry.min_free_storage_gb)[0])
+            min_vcpu                   = if (@($catalogEntry.PSObject.Properties.Name) -contains 'min_vcpu') { [int]$catalogEntry.min_vcpu } else { 1 }
+            min_memory_mb              = if (@($catalogEntry.PSObject.Properties.Name) -contains 'min_memory_mb') { [int]$catalogEntry.min_memory_mb } else { 0 }
         }
 
         $entryBlockers = New-Object System.Collections.ArrayList
@@ -600,6 +602,11 @@ function Get-IsoRecommendations {
 
         if ($nominalMemoryGb -lt [double]$entry.min_host_ram_gb) {
             Add-UniqueText -List $entryBlockers -Text ('This guest expects at least {0} GB of host RAM.' -f $entry.min_host_ram_gb)
+        }
+
+        $vcpuCap = [math]::Max(1, [int][math]::Floor([double]$HostProfile.cpu.threads / 2))
+        if ($vcpuCap -lt $entry.min_vcpu) {
+            Add-UniqueText -List $entryBlockers -Text ('This guest needs at least {0} virtual CPUs, but this host can only spare {1}.' -f $entry.min_vcpu, $vcpuCap)
         }
 
         if (-not $entryStorage) {
@@ -672,7 +679,7 @@ function Get-IsoRecommendations {
             $isNonWindowsGuest = [bool]($profileFamily -ne 'windows')
             $memoryTiers = @(Get-MemoryTiers -Family $profileFamily)
             $targetVcpu = [int]$targetProfile.vcpu
-            $targetMemoryMb = [int]$targetProfile.memory_mb
+            $targetMemoryMb = [math]::Max([int]$targetProfile.memory_mb, $entry.min_memory_mb)
 
             $minMemoryMb = if ($profileFamily -eq 'windows') {
                 [int]$thresholds.windows_guest_min_memory_mb
@@ -680,10 +687,10 @@ function Get-IsoRecommendations {
             else {
                 [int]$thresholds.linux_guest_min_memory_mb
             }
+            $minMemoryMb = [math]::Max($minMemoryMb, $entry.min_memory_mb)
             $minimumMemoryTier = Get-LowestTierAtOrAbove -Tiers $memoryTiers -LimitMb $minMemoryMb
             $memoryReducedStructurally = $false
 
-            $vcpuCap = [math]::Max(1, [int][math]::Floor([double]$HostProfile.cpu.threads / 2))
             $vcpu = [math]::Min($targetVcpu, $vcpuCap)
             $profileAdjusted = $false
             if ($vcpu -lt $targetVcpu) {
