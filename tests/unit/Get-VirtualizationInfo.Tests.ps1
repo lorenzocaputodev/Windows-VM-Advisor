@@ -3,6 +3,7 @@ Describe 'Get-VirtualizationInfo' {
         $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
         . (Join-Path $projectRoot 'src\core\util\Test-CommandAvailable.ps1')
         . (Join-Path $projectRoot 'src\core\util\Get-SafeCimInstance.ps1')
+        . (Join-Path $projectRoot 'src\core\util\Test-VirtualMachineHost.ps1')
         . (Join-Path $projectRoot 'src\core\util\Invoke-SafeNativeCommand.ps1')
         . (Join-Path $projectRoot 'src\core\collectors\Get-CPUInfo.ps1')
         . (Join-Path $projectRoot 'src\core\collectors\Get-VirtualizationInfo.ps1')
@@ -145,10 +146,10 @@ Describe 'Get-VirtualizationInfo' {
 
         $result.virtualization_supported | Should -BeTrue
         $result.virtualization_enabled_in_firmware | Should -BeTrue
-        $result.slat_supported | Should -BeFalse
+        $result.slat_supported | Should -BeTrue
     }
 
-    It 'uses the live hypervisor-detected systeminfo text as positive evidence without promoting SLAT' {
+    It 'uses the live hypervisor-detected systeminfo text as positive evidence' {
         Mock Test-CommandAvailable {
             param($Name)
             $Name -eq 'Get-ComputerInfo' -or $Name -eq 'systeminfo'
@@ -175,6 +176,29 @@ Describe 'Get-VirtualizationInfo' {
 
         $result.virtualization_supported | Should -BeTrue
         $result.virtualization_enabled_in_firmware | Should -BeTrue
+        $result.slat_supported | Should -BeTrue
+    }
+
+    It 'does not trust the active hypervisor when the PC is itself a virtual machine (<Model>)' -ForEach @(
+        @{ Manufacturer = 'VMware, Inc.'; Model = 'VMware7,1' }
+        @{ Manufacturer = 'innotek GmbH'; Model = 'VirtualBox' }
+        @{ Manufacturer = 'Microsoft Corporation'; Model = 'Virtual Machine' }
+        @{ Manufacturer = 'QEMU'; Model = 'Standard PC (Q35 + ICH9, 2009)' }
+    ) {
+        $fakeComputer = [pscustomobject]@{ Manufacturer = $Manufacturer; Model = $Model; HypervisorPresent = $true }
+        Mock Test-CommandAvailable { $false }
+        Mock Get-SafeCimInstance { $fakeComputer }
+        Mock Invoke-SafeNativeCommand { 'A hypervisor has been detected. Features required for Hyper-V will not be displayed.' }
+
+        $result = Get-VirtualizationInfo -CPUInfo ([pscustomobject]@{
+                virtualization_supported           = $false
+                virtualization_enabled_in_firmware = $false
+                slat_supported                     = $false
+            })
+
+        $result.inside_virtual_machine | Should -BeTrue
+        $result.virtualization_supported | Should -BeFalse
+        $result.virtualization_enabled_in_firmware | Should -BeFalse
         $result.slat_supported | Should -BeFalse
     }
 }
