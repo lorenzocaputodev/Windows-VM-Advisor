@@ -1,14 +1,15 @@
 function Test-Windows11Suitability {
     param(
         [Parameter(Mandatory = $true)]
-        [pscustomobject]$HostProfile
+        [pscustomobject]$HostProfile,
+
+        [pscustomobject]$PreferredStorage
     )
 
     $thresholds = Get-AdvisorThresholds
     $storage = $HostProfile.storage
-    $preferredStorage = $null
 
-    if ($storage -and (@($storage.PSObject.Properties.Name) -contains 'preferred_vm_storage')) {
+    if (-not $PreferredStorage -and $storage -and (@($storage.PSObject.Properties.Name) -contains 'preferred_vm_storage')) {
         $preferredStorage = $storage.preferred_vm_storage
     }
 

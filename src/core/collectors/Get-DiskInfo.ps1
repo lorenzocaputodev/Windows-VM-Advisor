@@ -12,6 +12,9 @@ function Get-DiskInfo {
         )
 
         $combined = ((@($Hints) | Where-Object { $_ }) -join ' ').ToUpperInvariant()
+        if (@($Hints) -match '^USB$|^USBSTOR') {
+            return 'USB'
+        }
         if ($combined -match 'NVME') {
             return 'NVMe'
         }

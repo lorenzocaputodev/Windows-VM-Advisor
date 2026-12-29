@@ -3,7 +3,9 @@ function Get-PreferredVMStorage {
         [Parameter(Mandatory = $true)]
         [pscustomobject]$Storage,
 
-        [double]$MinimumFreeGb = 40
+        [double]$MinimumFreeGb = 40,
+
+        [double]$PreferredFreeGb = $MinimumFreeGb
     )
 
     $thresholds = Get-AdvisorThresholds
@@ -12,11 +14,14 @@ function Get-PreferredVMStorage {
         SSD     = 3
         Unknown = 2
         HDD     = 1
+        USB     = 0
     }
+    $slowTypes = @('HDD', 'USB')
+    $comfortableFreeGb = $PreferredFreeGb
 
     $candidateDrives = @(
         @($Storage.drives) |
-        Where-Object { [double]$_.free_gb -ge $MinimumFreeGb }
+        Where-Object { [double]$_.free_gb -ge $MinimumFreeGb -and [string]$_.filesystem -notmatch '^FAT(32)?$' }
     )
 
     if ($candidateDrives.Count -eq 0) {
@@ -40,6 +45,8 @@ function Get-PreferredVMStorage {
                         0
                     }
                 }; Descending = $false },
+            @{ Expression = { $slowTypes.IndexOf([string]$_.storage_type_hint) }; Descending = $false },
+            @{ Expression = { [double]$_.free_gb -ge $comfortableFreeGb }; Descending = $true },
             @{ Expression = {
                     if ($mediaRank.ContainsKey([string]$_.storage_type_hint)) {
                         $mediaRank[[string]$_.storage_type_hint]

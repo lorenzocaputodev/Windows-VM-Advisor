@@ -47,4 +47,41 @@ Describe 'VM storage selection' {
         , $assessment.vm_readiness.blockers | Should -BeOfType [System.Array]
         @($assessment.vm_readiness.blockers).Count | Should -Be 1
     }
+
+    It 'ignores a faster drive that is too small for the guest' {
+        $assessment = Get-StorageAssessment -Drives @((New-TestDrive 'C:' 500 'SSD'), (New-TestDrive 'D:' 45 'NVMe'))
+        $assessment.vm_readiness.state | Should -Be 'ok'
+        (Get-Entry $assessment 'linux-mint').vm_profile.storage_location | Should -Be 'C:'
+        (Get-Entry $assessment 'windows-11').compatibility_label | Should -Be 'recommended'
+    }
+
+    It 'uses a large hard disk when the fast drives are too small for Windows' {
+        $assessment = Get-StorageAssessment -Drives @((New-TestDrive 'C:' 60 'NVMe'), (New-TestDrive 'D:' 50 'NVMe'), (New-TestDrive 'E:' 2000 'HDD'))
+        $windows11 = Get-Entry $assessment 'windows-11'
+        $windows11.compatibility_label | Should -Not -Be 'not_recommended'
+        $windows11.vm_profile.storage_location | Should -Be 'E:'
+    }
+
+    It 'prefers the drive that holds the whole planned disk' {
+        $assessment = Get-StorageAssessment -Drives @((New-TestDrive 'C:' 82 'NVMe'), (New-TestDrive 'D:' 1500 'SSD'))
+        $windows11 = Get-Entry $assessment 'windows-11'
+        $windows11.vm_profile.storage_location | Should -Be 'D:'
+        $windows11.vm_profile.disk_gb | Should -Be 100
+    }
+
+    It 'keeps VM files on the system SSD when the other drive cannot hold a guest' {
+        $assessment = Get-StorageAssessment -Drives @((New-TestDrive 'C:' 60 'SSD'), (New-TestDrive 'D:' 45 'HDD'))
+        (Get-Entry $assessment 'debian-stable').vm_profile.storage_location | Should -Be 'C:'
+    }
+
+    It 'prefers an internal hard disk to an external USB drive' {
+        $assessment = Get-StorageAssessment -Drives @((New-TestDrive 'C:' 300 'HDD'), (New-TestDrive 'E:' 900 'USB'))
+        (Get-Entry $assessment 'linux-mint').vm_profile.storage_location | Should -Be 'C:'
+    }
+
+    It 'never proposes a FAT32 drive' {
+        $storage = Get-StorageProfile -Storage ([pscustomobject]@{ drives = @((New-TestDrive 'C:' 20 'SSD'), (New-TestDrive 'E:' 900 'SSD' 'FAT32')) })
+        $storage.preferred_vm_storage | Should -BeNullOrEmpty
+        $storage.drives[1].vm_storage_suitable | Should -BeFalse
+    }
 }

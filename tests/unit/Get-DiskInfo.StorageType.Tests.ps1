@@ -56,6 +56,15 @@ Describe 'Get-DiskInfo storage type detection' {
         (Get-DiskInfo).drives[0].storage_type_hint | Should -Be 'HDD'
     }
 
+    It 'recognises an external USB drive, even when it is an SSD' {
+        Mock Test-CommandAvailable { $true }
+        Mock Get-Partition { [pscustomobject]@{ DiskNumber = 0 } }
+        Mock Get-Disk { [pscustomobject]@{ Number = 0; BusType = 'USB'; MediaType = 'Unspecified'; FriendlyName = 'Portable SSD'; Model = 'Portable SSD' } }
+        Mock Get-PhysicalDisk { [pscustomobject]@{ DeviceId = '0'; MediaType = 'SSD'; BusType = 'USB' } }
+
+        (Get-DiskInfo).drives[0].storage_type_hint | Should -Be 'USB'
+    }
+
     It 'uses Get-PhysicalDisk media type when Get-Disk reports it as unspecified' {
         Mock Test-CommandAvailable { $true }
         Mock Get-Partition { [pscustomobject]@{ DiskNumber = 0 } }

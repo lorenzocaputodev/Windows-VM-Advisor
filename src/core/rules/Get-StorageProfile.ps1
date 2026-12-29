@@ -36,7 +36,10 @@ function Get-StorageProfile {
             $storageTypeHint = 'Unknown'
         }
 
-        $isSuitable = [bool]([double]$rawDrive.free_gb -ge $thresholds.readiness_blocked_storage_free_gb)
+        $isSuitable = [bool](
+            [double]$rawDrive.free_gb -ge $thresholds.readiness_blocked_storage_free_gb -and
+            [string]$rawDrive.filesystem -notmatch '^FAT(32)?$'
+        )
 
         [void]$normalizedDrives.Add([pscustomobject]@{
             drive_letter        = $driveLetter
@@ -49,7 +52,13 @@ function Get-StorageProfile {
         })
     }
 
-    $preferredDrive = Get-PreferredVMStorage -Storage ([pscustomobject]@{ drives = @($normalizedDrives) }) -MinimumFreeGb $thresholds.readiness_blocked_storage_free_gb
+    $driveSet = [pscustomobject]@{ drives = @($normalizedDrives) }
+    $smallestGuestGb = $thresholds.linux_guest_min_disk_gb + $thresholds.host_reserved_disk_gb
+    $largestGuestGb = $thresholds.profiles.windows.performance.disk_gb + $thresholds.host_reserved_disk_gb
+    $preferredDrive = Get-PreferredVMStorage -Storage $driveSet -MinimumFreeGb $smallestGuestGb -PreferredFreeGb $largestGuestGb
+    if (-not $preferredDrive) {
+        $preferredDrive = Get-PreferredVMStorage -Storage $driveSet -MinimumFreeGb $thresholds.readiness_blocked_storage_free_gb
+    }
 
     $systemDrive = @($normalizedDrives | Where-Object { $_.is_system_drive } | Select-Object -First 1)[0]
     if (-not $systemDrive) {

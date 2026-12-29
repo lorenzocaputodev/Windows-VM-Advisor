@@ -35,7 +35,6 @@ function Get-IsoRecommendations {
         $HostProfile.cpu.threads -ge $thresholds.host_strong_threads -and
         $virtualizationReady
     )
-    $windows11Suitability = Test-Windows11Suitability -HostProfile $HostProfile
     $vmware = Test-VMwareSuitability -HostProfile $HostProfile -HypervisorProfile $HypervisorProfile
     $virtualBox = Test-VirtualBoxSuitability -HostProfile $HostProfile -HypervisorProfile $HypervisorProfile
 
@@ -483,6 +482,11 @@ function Get-IsoRecommendations {
 
     $hypervisorDecision = Get-HypervisorDecision -Vmware $vmware -VirtualBox $virtualBox -HypervisorProfile $HypervisorProfile -UserGoal $UserGoal
     $scoredEntries = New-Object System.Collections.ArrayList
+    $fitOffsets = @{
+        light       = -1
+        balanced    = 0
+        performance = 1
+    }
 
     foreach ($catalogEntry in $catalog) {
         $scopeNote = if (@($catalogEntry.PSObject.Properties.Name) -contains 'scope_note') {
@@ -544,7 +548,24 @@ function Get-IsoRecommendations {
         $entryBlockers = New-Object System.Collections.ArrayList
         $entryNotes = New-Object System.Collections.ArrayList
         $score = [int]$entry.base_score
-        $entryStorage = Get-PreferredVMStorage -Storage $storage -MinimumFreeGb $entry.min_free_storage_gb
+        $profileFamily = Get-ProfileFamily -Entry $entry
+        $fitOffset = [int]$fitOffsets[[string]$entry.typical_vm_fit]
+        $targetLevelName = Get-LevelName -Index (Limit-Level -Index ((Get-LevelIndex -Name $UserGoal.mode) + $fitOffset))
+        $targetProfile = $thresholds.profiles.$profileFamily.$targetLevelName
+        $targetDiskGb = [int]$targetProfile.disk_gb
+        $minimumDiskGb = if ($profileFamily -eq 'windows') {
+            [int]$thresholds.windows_guest_min_disk_gb
+        }
+        else {
+            [int]$thresholds.linux_guest_min_disk_gb
+        }
+
+        $entryStorage = Get-PreferredVMStorage -Storage $storage `
+            -MinimumFreeGb ($minimumDiskGb + $thresholds.host_reserved_disk_gb) `
+            -PreferredFreeGb ($targetDiskGb + $thresholds.host_reserved_disk_gb)
+        if (-not $entryStorage) {
+            $entryStorage = Get-PreferredVMStorage -Storage $storage -MinimumFreeGb $entry.min_free_storage_gb
+        }
         $entryStorageFreeGb = if ($entryStorage) { [double]$entryStorage.free_gb } else { 0 }
 
         if ($UserGoal.guest_preference -eq [string]$entry.family) {
@@ -629,6 +650,7 @@ function Get-IsoRecommendations {
         }
 
         if ([string]$entry.display_name -like 'Windows 11*') {
+            $windows11Suitability = Test-Windows11Suitability -HostProfile $HostProfile -PreferredStorage $entryStorage
             if ($windows11Suitability.supported) {
                 $score += [int][math]::Floor([double]$windows11Suitability.score / 4)
             }
@@ -647,23 +669,10 @@ function Get-IsoRecommendations {
         $label = 'not_recommended'
         if ($entryBlockers.Count -eq 0) {
             $profileNotes = New-Object System.Collections.ArrayList
-            $profileFamily = Get-ProfileFamily -Entry $entry
             $isNonWindowsGuest = [bool]($profileFamily -ne 'windows')
-            $familyProfiles = $thresholds.profiles.$profileFamily
             $memoryTiers = @(Get-MemoryTiers -Family $profileFamily)
-            $fitOffsets = @{
-                light       = -1
-                balanced    = 0
-                performance = 1
-            }
-
-            $requestedIndex = Get-LevelIndex -Name $UserGoal.mode
-            $fitOffset = [int]$fitOffsets[[string]$entry.typical_vm_fit]
-            $targetLevelName = Get-LevelName -Index (Limit-Level -Index ($requestedIndex + $fitOffset))
-            $targetProfile = $familyProfiles.$targetLevelName
             $targetVcpu = [int]$targetProfile.vcpu
             $targetMemoryMb = [int]$targetProfile.memory_mb
-            $targetDiskGb = [int]$targetProfile.disk_gb
 
             $minMemoryMb = if ($profileFamily -eq 'windows') {
                 [int]$thresholds.windows_guest_min_memory_mb
@@ -714,12 +723,6 @@ function Get-IsoRecommendations {
                 $profileAdjusted = $true
             }
 
-            $minimumDiskGb = if ($profileFamily -eq 'windows') {
-                [int]$thresholds.windows_guest_min_disk_gb
-            }
-            else {
-                [int]$thresholds.linux_guest_min_disk_gb
-            }
             if ($diskGb -lt $minimumDiskGb) {
                 Add-UniqueText -List $entryBlockers -Text ('The best local VM storage location still does not leave enough room for {0}.' -f $entry.display_name)
             }
