@@ -1,8 +1,13 @@
+[CmdletBinding()]
+param(
+    [string]$ReportPath
+)
+
 $ErrorActionPreference = 'Stop'
 
 $projectRoot = Join-Path $PSScriptRoot '..'
 $schemaPath = Join-Path $projectRoot 'schemas\advisor-report.schema.json'
-$detailsPath = Join-Path $projectRoot 'examples\Details.json'
+$detailsPath = if ($ReportPath) { $ReportPath } else { Join-Path $projectRoot 'examples\Details.json' }
 $requiredTextFiles = @(
     'System-Info.txt',
     'VM-Readiness.txt',
@@ -25,93 +30,108 @@ foreach ($fileName in $requiredTextFiles) {
     }
 }
 
-$content = Get-Content -Raw $detailsPath | ConvertFrom-Json
+$content = Get-Content -Raw -Encoding UTF8 -LiteralPath $detailsPath | ConvertFrom-Json
 
-function Assert-HasProperties {
+function Test-SchemaType {
     param(
-        [Parameter(Mandatory = $true)]
-        [psobject]$Object,
+        $Value,
 
         [Parameter(Mandatory = $true)]
-        [string[]]$Properties,
+        [string]$Type
+    )
+
+    switch ($Type) {
+        'null' { return $null -eq $Value }
+        'object' { return $Value -is [System.Management.Automation.PSCustomObject] }
+        'array' { return $Value -is [System.Array] }
+        'string' { return $Value -is [string] }
+        'boolean' { return $Value -is [bool] }
+        'integer' { return ($Value -is [int] -or $Value -is [long]) }
+        'number' { return ($Value -is [int] -or $Value -is [long] -or $Value -is [decimal] -or $Value -is [double]) }
+        default { throw ('Unsupported schema type: {0}' -f $Type) }
+    }
+}
+
+function Get-SchemaViolation {
+    param(
+        $Value,
+
+        [Parameter(Mandatory = $true)]
+        [psobject]$Schema,
 
         [Parameter(Mandatory = $true)]
         [string]$Path
     )
 
-    $available = @($Object.PSObject.Properties.Name)
-    foreach ($property in $Properties) {
-        if ($available -notcontains $property) {
-            throw ('Missing required property: {0}.{1}' -f $Path, $property)
+    $supportedKeywords = @('$schema', 'title', 'format', 'type', 'enum', 'oneOf', 'required', 'properties', 'items')
+    $keywords = @($Schema.PSObject.Properties.Name)
+    foreach ($keyword in $keywords) {
+        if ($supportedKeywords -notcontains $keyword) {
+            throw ('Unsupported schema keyword at {0}: {1}' -f $Path, $keyword)
+        }
+    }
+
+    if ($keywords -contains 'oneOf') {
+        $matching = @($Schema.oneOf | Where-Object { @(Get-SchemaViolation -Value $Value -Schema $_ -Path $Path).Count -eq 0 })
+        if ($matching.Count -ne 1) {
+            '{0} matches {1} of the allowed alternatives instead of one' -f $Path, $matching.Count
+        }
+        return
+    }
+
+    if ($keywords -contains 'enum' -and @($Schema.enum) -cnotcontains $Value) {
+        '{0} has the value "{1}", which is not allowed' -f $Path, $Value
+    }
+
+    if ($keywords -contains 'type' -and -not (Test-SchemaType -Value $Value -Type $Schema.type)) {
+        '{0} is not of type {1}' -f $Path, $Schema.type
+        return
+    }
+
+    if ($Value -is [System.Array]) {
+        if ($keywords -contains 'items') {
+            for ($index = 0; $index -lt $Value.Count; $index++) {
+                Get-SchemaViolation -Value $Value[$index] -Schema $Schema.items -Path ('{0}[{1}]' -f $Path, $index)
+            }
+        }
+        return
+    }
+
+    if ($Value -isnot [System.Management.Automation.PSCustomObject]) {
+        return
+    }
+
+    $available = @($Value.PSObject.Properties.Name)
+    if ($keywords -contains 'required') {
+        foreach ($name in @($Schema.required)) {
+            if ($available -cnotcontains $name) {
+                '{0}.{1} is missing' -f $Path, $name
+            }
+        }
+    }
+
+    if ($keywords -contains 'properties') {
+        foreach ($property in @($Schema.properties.PSObject.Properties)) {
+            if ($available -ccontains $property.Name) {
+                Get-SchemaViolation -Value $Value.($property.Name) -Schema $property.Value -Path ('{0}.{1}' -f $Path, $property.Name)
+            }
         }
     }
 }
 
-function Assert-IsArray {
-    param(
-        [Parameter(Mandatory = $true)]
-        $Value,
-
-        [Parameter(Mandatory = $true)]
-        [string]$Path
-    )
-
-    if ($Value -isnot [System.Array]) {
-        throw ('Expected array value at {0}' -f $Path)
-    }
-}
-
-Assert-HasProperties -Object $content -Properties @('tool_version', 'generated_at', 'inputs', 'system_information', 'vm_readiness', 'recommendations') -Path 'report'
-Assert-HasProperties -Object $content.inputs -Properties @('guest_preference', 'mode', 'usage', 'hypervisor_preference') -Path 'inputs'
-Assert-HasProperties -Object $content.system_information -Properties @('os', 'cpu', 'memory', 'storage', 'firmware', 'tpm', 'hypervisors', 'windows_features', 'notes') -Path 'system_information'
-Assert-HasProperties -Object $content.system_information.os -Properties @('name', 'version', 'build', 'architecture') -Path 'system_information.os'
-Assert-HasProperties -Object $content.system_information.cpu -Properties @('model', 'manufacturer', 'cores', 'threads', 'max_clock_mhz', 'virtualization_supported', 'virtualization_enabled_in_firmware', 'slat_supported') -Path 'system_information.cpu'
-Assert-HasProperties -Object $content.system_information.memory -Properties @('total_gb', 'free_gb', 'module_count') -Path 'system_information.memory'
-Assert-HasProperties -Object $content.system_information.storage -Properties @('system_drive', 'system_drive_fs', 'system_drive_total_gb', 'system_drive_free_gb', 'physical_media_hint', 'drives', 'preferred_vm_storage') -Path 'system_information.storage'
-Assert-HasProperties -Object $content.system_information.firmware -Properties @('boot_mode', 'secure_boot') -Path 'system_information.firmware'
-Assert-HasProperties -Object $content.system_information.tpm -Properties @('present', 'ready', 'version') -Path 'system_information.tpm'
-Assert-HasProperties -Object $content.system_information.hypervisors -Properties @('vmware_workstation_installed', 'virtualbox_installed') -Path 'system_information.hypervisors'
-Assert-HasProperties -Object $content.system_information.windows_features -Properties @('hyperv_enabled', 'memory_integrity_enabled', 'device_guard_available') -Path 'system_information.windows_features'
-Assert-HasProperties -Object $content.vm_readiness -Properties @('state', 'takeaway', 'headline', 'primary_reason', 'blockers', 'limitations', 'checks') -Path 'vm_readiness'
-
-Assert-IsArray -Value $content.system_information.notes -Path 'system_information.notes'
-Assert-IsArray -Value $content.system_information.storage.drives -Path 'system_information.storage.drives'
-Assert-IsArray -Value $content.vm_readiness.blockers -Path 'vm_readiness.blockers'
-Assert-IsArray -Value $content.vm_readiness.limitations -Path 'vm_readiness.limitations'
-Assert-IsArray -Value $content.vm_readiness.checks -Path 'vm_readiness.checks'
-Assert-IsArray -Value $content.recommendations -Path 'recommendations'
-
-$validStates = @('ok', 'limited', 'not_ready')
-if ($validStates -notcontains [string]$content.vm_readiness.state) {
-    throw ('Invalid readiness state: {0}' -f $content.vm_readiness.state)
-}
-
-foreach ($drive in @($content.system_information.storage.drives)) {
-    Assert-HasProperties -Object $drive -Properties @('drive_letter', 'is_system_drive', 'filesystem', 'total_gb', 'free_gb', 'storage_type_hint', 'vm_storage_suitable') -Path 'system_information.storage.drives[]'
-}
-
-if ($null -ne $content.system_information.storage.preferred_vm_storage) {
-    Assert-HasProperties -Object $content.system_information.storage.preferred_vm_storage -Properties @('drive_letter', 'is_system_drive', 'filesystem', 'total_gb', 'free_gb', 'storage_type_hint', 'vm_storage_suitable') -Path 'system_information.storage.preferred_vm_storage'
-}
-
-foreach ($check in @($content.vm_readiness.checks)) {
-    Assert-HasProperties -Object $check -Properties @('id', 'label', 'status', 'details') -Path 'vm_readiness.checks[]'
+$schema = Get-Content -Raw -Encoding UTF8 -LiteralPath $schemaPath | ConvertFrom-Json
+$violations = @(Get-SchemaViolation -Value $content -Schema $schema -Path 'report')
+if ($violations.Count -gt 0) {
+    throw ("{0} does not match the schema:`n- {1}" -f $detailsPath, ($violations -join "`n- "))
 }
 
 foreach ($recommendation in @($content.recommendations)) {
-    Assert-HasProperties -Object $recommendation -Properties @('id', 'display_name', 'family', 'flavor', 'category', 'architecture', 'official_download_page', 'official_release_page', 'compatibility_label', 'fit_reason', 'preferred_hypervisor', 'vm_profile', 'notes') -Path 'recommendations[]'
-    Assert-IsArray -Value $recommendation.notes -Path 'recommendations[].notes'
-
     if (@($recommendation.PSObject.Properties.Name) -contains 'score') {
         throw 'Public recommendation entries must not expose raw score values.'
     }
 
-    if ($recommendation.compatibility_label -ne 'not_recommended') {
-        if ($null -eq $recommendation.vm_profile) {
-            throw ('Expected a VM profile for recommendation {0}' -f $recommendation.display_name)
-        }
-
-        Assert-HasProperties -Object $recommendation.vm_profile -Properties @('vcpu', 'memory_mb', 'disk_gb', 'firmware', 'secure_boot', 'tpm', 'network', 'storage_location') -Path 'recommendations[].vm_profile'
+    if ($recommendation.compatibility_label -ne 'not_recommended' -and $null -eq $recommendation.vm_profile) {
+        throw ('Expected a VM profile for recommendation {0}' -f $recommendation.display_name)
     }
 }
 

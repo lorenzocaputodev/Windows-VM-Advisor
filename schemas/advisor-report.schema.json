@@ -329,7 +329,8 @@
           "family": {
             "enum": [
               "windows",
-              "linux"
+              "linux",
+              "bsd"
             ]
           },
           "flavor": { "type": "string" },
