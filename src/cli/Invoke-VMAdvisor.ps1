@@ -151,7 +151,7 @@ $readinessText = ConvertTo-VMReadinessText -Report $report
 $recommendationsText = ConvertTo-IsoRecommendationsText -Report $report
 $profilesText = ConvertTo-VMProfilesText -Report $report
 
-$detailsText | Set-Content -Path $detailsPath -Encoding UTF8
+[System.IO.File]::WriteAllText($detailsPath, $detailsText, (New-Object System.Text.UTF8Encoding $false))
 $systemInfoText | Set-Content -Path $systemInfoPath -Encoding UTF8
 $readinessText | Set-Content -Path $readinessPath -Encoding UTF8
 $recommendationsText | Set-Content -Path $recommendationsPath -Encoding UTF8
