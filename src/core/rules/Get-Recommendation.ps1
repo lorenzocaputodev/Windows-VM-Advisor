@@ -13,6 +13,7 @@ function Get-Recommendation {
     function Add-UniqueText {
         param(
             [Parameter(Mandatory = $true)]
+            [AllowEmptyCollection()]
             [string[]]$Existing,
 
             [Parameter(Mandatory = $true)]
@@ -79,12 +80,12 @@ function Get-Recommendation {
 
     if ($vmReadiness.state -eq 'ok' -and $recommendedCount -eq 0 -and $possibleCount -gt 0) {
         $vmReadiness.state = 'limited'
-        $vmReadiness.limitations = Add-UniqueText -Existing @($vmReadiness.limitations) -Text 'No guest option reached the strongest recommendation tier under the current host conditions.'
+        $vmReadiness.limitations = @(Add-UniqueText -Existing @($vmReadiness.limitations) -Text 'No guest option reached the strongest recommendation tier under the current host conditions.')
     }
 
     if ($recommendedCount -eq 0 -and $possibleCount -eq 0 -and @($vmReadiness.blockers).Count -eq 0) {
         $vmReadiness.state = 'not_ready'
-        $vmReadiness.blockers = Add-UniqueText -Existing @($vmReadiness.blockers) -Text 'No practical guest option stands out under the current host conditions.'
+        $vmReadiness.blockers = @(Add-UniqueText -Existing @($vmReadiness.blockers) -Text 'No practical guest option stands out under the current host conditions.')
     }
 
     if ($vmReadiness.state -eq 'not_ready' -or -not $bestPractical) {
@@ -96,7 +97,7 @@ function Get-Recommendation {
         }
         else {
             $vmReadiness.primary_reason = $summaryReason
-            $vmReadiness.blockers = Add-UniqueText -Existing @($vmReadiness.blockers) -Text $summaryReason
+            $vmReadiness.blockers = @(Add-UniqueText -Existing @($vmReadiness.blockers) -Text $summaryReason)
         }
         Set-ObjectProperty -Object $vmReadiness -Name 'takeaway' -Value 'No practical VM guest is a good fit until the current blockers are resolved.'
     }
