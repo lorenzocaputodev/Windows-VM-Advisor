@@ -20,6 +20,7 @@ $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $projectRoot = Split-Path -Parent (Split-Path -Parent $scriptRoot)
 $internalCliPath = Join-Path $projectRoot 'src\cli\Invoke-VMAdvisor.ps1'
 $helperPaths = @(
+    (Join-Path $projectRoot 'src\core\catalog\Get-IsoCatalog.ps1'),
     (Join-Path $projectRoot 'src\core\output\Publish-AdvisorResults.ps1'),
     (Join-Path $projectRoot 'src\core\output\Get-BestFitGuidance.ps1'),
     (Join-Path $projectRoot 'src\core\output\ConvertTo-UserConsoleSummary.ps1')

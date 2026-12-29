@@ -14,13 +14,7 @@ function Get-BestFitGuidance {
     if ($usableRecommendations.Count -gt 0) {
         $bestOverall = @($usableRecommendations | Select-Object -First 1)[0]
     }
-    $catalogEntries = @()
-    try {
-        $catalogEntries = @(Get-IsoCatalog)
-    }
-    catch {
-        $catalogEntries = @()
-    }
+    $catalogEntries = @(Get-IsoCatalog)
 
     $catalogById = @{}
     foreach ($catalogEntry in $catalogEntries) {
