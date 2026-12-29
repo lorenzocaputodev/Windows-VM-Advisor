@@ -56,7 +56,7 @@ function Get-VMReadiness {
         Add-UniqueText -List $blockers -Text 'This is an ARM host. The x64 guests in this catalog cannot run on it with VMware Workstation or VirtualBox.'
         Add-Check -Id 'host-architecture' -Label 'Host architecture' -Status 'blocked' -Details ('Detected host architecture: {0}.' -f $hostArchitecture)
     }
-    elseif ($hostArchitecture -match '32-bit|x86') {
+    elseif ($hostArchitecture -match '(^|\D)32(\D|$)|x86') {
         Add-UniqueText -List $blockers -Text 'A 32-bit host cannot run 64-bit guests.'
         Add-Check -Id 'host-architecture' -Label 'Host architecture' -Status 'blocked' -Details ('Detected host architecture: {0}.' -f $hostArchitecture)
     }

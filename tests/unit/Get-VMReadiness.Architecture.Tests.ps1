@@ -16,9 +16,13 @@ Describe 'Get-VMReadiness host architecture' {
         (@($result.blockers | Where-Object { $_ -match 'ARM host' }).Count) | Should -Be 1
     }
 
-    It 'blocks 32-bit hosts' {
+    It 'blocks 32-bit hosts, also on localized Windows (<Architecture>)' -ForEach @(
+        @{ Architecture = '32-bit' }
+        @{ Architecture = '32 bit' }
+        @{ Architecture = '32 bits' }
+    ) {
         $hostProfile = Get-HostFixture -Name 'host-high-end'
-        $hostProfile.os.architecture = '32-bit'
+        $hostProfile.os.architecture = $Architecture
 
         $result = Get-VMReadiness -HostProfile $hostProfile -HypervisorProfile (New-HypervisorProfile)
 
