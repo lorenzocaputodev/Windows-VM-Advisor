@@ -15,7 +15,7 @@ function Get-IsoRecommendations {
 
     $thresholds = Get-AdvisorThresholds
     $catalog = Get-IsoCatalog
-    $nominalMemoryGb = Get-NominalMemoryGb -ReportedGb ([double]$HostProfile.memory.total_gb)
+    $nominalMemoryGb = Get-NominalMemoryGb -Memory $HostProfile.memory
     $storage = $HostProfile.storage
     $defaultPreferredStorage = $storage.preferred_vm_storage
     $defaultPreferredFreeGb = if ($defaultPreferredStorage) { [double]$defaultPreferredStorage.free_gb } else { 0 }

@@ -13,9 +13,15 @@ function Get-RAMInfo {
         $freeBytes = ([double]$os.FreePhysicalMemory) * 1KB
     }
 
+    $installedBytes = [double]0
+    foreach ($module in $modules) {
+        $installedBytes += [double]$module.Capacity
+    }
+
     [pscustomobject]@{
         total_gb     = Convert-ToRoundedGigabytes -Bytes $totalBytes
         free_gb      = Convert-ToRoundedGigabytes -Bytes $freeBytes
+        installed_gb = Convert-ToRoundedGigabytes -Bytes $installedBytes
         module_count = $modules.Count
     }
 }

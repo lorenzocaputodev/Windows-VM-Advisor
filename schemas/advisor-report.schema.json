@@ -119,6 +119,7 @@
           "properties": {
             "total_gb": { "type": "number" },
             "free_gb": { "type": "number" },
+            "installed_gb": { "type": "number" },
             "module_count": { "type": "integer" }
           }
         },

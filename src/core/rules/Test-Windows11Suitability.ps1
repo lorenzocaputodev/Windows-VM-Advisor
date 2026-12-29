@@ -17,7 +17,7 @@ function Test-Windows11Suitability {
         $preferredStorage = Get-PreferredVMStorage -Storage $storage -MinimumFreeGb $thresholds.windows11_min_storage_gb
     }
 
-    $nominalMemoryGb = Get-NominalMemoryGb -ReportedGb ([double]$HostProfile.memory.total_gb)
+    $nominalMemoryGb = Get-NominalMemoryGb -Memory $HostProfile.memory
     $availableStorageGb = if ($preferredStorage) { [double]$preferredStorage.free_gb } else { 0 }
     $score = 0
     $reasons = New-Object System.Collections.Generic.List[string]

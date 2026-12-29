@@ -52,6 +52,7 @@ The stable machine-readable output is `Details.json`.
 
 - `total_gb`
 - `free_gb`
+- `installed_gb`: size of the memory modules, `0` when Windows does not report it
 - `module_count`
 
 ### system_information.storage

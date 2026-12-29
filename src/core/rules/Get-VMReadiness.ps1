@@ -8,7 +8,7 @@ function Get-VMReadiness {
     )
 
     $thresholds = Get-AdvisorThresholds
-    $nominalMemoryGb = Get-NominalMemoryGb -ReportedGb ([double]$HostProfile.memory.total_gb)
+    $nominalMemoryGb = Get-NominalMemoryGb -Memory $HostProfile.memory
     $storage = $HostProfile.storage
     $preferredStorage = $storage.preferred_vm_storage
     $blockers = New-Object System.Collections.ArrayList
