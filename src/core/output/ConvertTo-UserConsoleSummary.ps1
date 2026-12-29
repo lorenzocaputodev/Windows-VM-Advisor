@@ -142,6 +142,9 @@ function ConvertTo-UserConsoleSummary {
     ))
     $lines.Add(('Hypervisors: VMware Workstation {0} | Oracle VirtualBox {1}' -f $vmwareText.ToLowerInvariant(), $virtualBoxText.ToLowerInvariant()))
     $lines.Add(('Windows safeguards: Hyper-V {0}; Memory Integrity {1}; Device Guard {2}' -f $hyperVText, $memoryIntegrityText, $deviceGuardText))
+    foreach ($note in @($system.notes)) {
+        $lines.Add(('Note: {0}' -f $note))
+    }
     $lines.Add('')
 
     Add-Section -LineBuffer $lines -Title 'VM Readiness'

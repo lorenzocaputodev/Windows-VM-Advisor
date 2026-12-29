@@ -47,6 +47,7 @@ Describe 'ConvertTo-UserConsoleSummary' {
                     vmware_workstation_installed = $false
                     virtualbox_installed         = $true
                 }
+                notes = @('Sample note.')
                 windows_features = [pscustomobject]@{
                     hyperv_enabled           = $false
                     hyperv_state_verified    = $true
@@ -84,6 +85,7 @@ Describe 'ConvertTo-UserConsoleSummary' {
 
         $text = ConvertTo-UserConsoleSummary -Report $report -ResultsPath 'C:\Temp\latest'
 
+        $text.Contains('Note: Sample note.') | Should -BeTrue
         $text | Should -Match 'Best-Fit Guidance'
         $text | Should -Match 'No practical guest is currently recommended under the current host conditions\.'
         $text | Should -Not -Match 'Best overall fit: None'
