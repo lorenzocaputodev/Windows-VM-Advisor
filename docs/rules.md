@@ -11,13 +11,14 @@ Use `not_ready` when practical VM use is blocked, for example:
 - the host is ARM-based or 32-bit (the catalog only contains x64 guests)
 - hardware virtualization is not available
 - hardware virtualization is disabled in firmware
+- the tool runs inside a virtual machine without nested virtualization
 - host RAM is below the practical desktop VM floor
 - no local fixed drive with at least `40 GB` free remains suitable for VM storage
 - no guest option remains practical after evaluating the host
 
 ### RAM comparisons
 
-Windows reports less RAM than is installed because firmware and integrated graphics reserve a share of it. All host-RAM threshold checks use the nominal (rounded-up) size, so an 8 GB laptop reporting 7.6 GB counts as 8 GB. Resource caps for the guest still use the reported value.
+Windows reports less RAM than is installed because firmware and integrated graphics reserve a share of it. All host-RAM threshold checks use the size of the installed modules, or the reported value rounded up when Windows does not return it, so an 8 GB laptop reporting 5.9 GB counts as 8 GB. Resource caps for the guest still use the reported value.
 
 ### LIMITED
 
@@ -26,7 +27,7 @@ Use `limited` when the host can still run VMs, but lighter choices are safer, fo
 - host RAM is below `8 GB`
 - the system drive is tight even though another fixed drive can hold VM files
 - the preferred VM storage location is workable but still below `80 GB` free
-- Hyper-V or Memory Integrity may interfere with some desktop hypervisors
+- Hyper-V, a feature built on it (such as WSL 2), or Memory Integrity may interfere with some desktop hypervisors
 - only conservative or downsized guest profiles make sense
 
 ### OK
@@ -76,7 +77,8 @@ Use `ok` when:
 - A guest whose target RAM had to be reduced because of the host's installed RAM ranks slightly lower than one that fits as designed (light guests lose less), so lighter guests climb on small hosts.
 - When a Windows guest would leave the host less than the reserved memory, the profile carries a note to keep other applications closed.
 - Cap disk to preserve host free space.
-- Choose the best VM storage location per guest from the available local fixed drives.
+- Choose the VM storage location per guest. Internal SSDs come first, then hard disks, then USB drives; FAT and FAT32 drives are never used. A drive must hold the smallest guest disk plus the `20 GB` host reserve, and among similar drives the one that holds the whole planned disk wins.
+- A catalog entry can set `min_vcpu` and `min_memory_mb` from the guest's official requirements (Windows 11: 2 vCPU; Ubuntu LTS: 2 vCPU and 6 GB). A guest is not recommended when the host cannot spare them.
 - Record profile reduction notes when the host forces a smaller starting profile.
 
 ## Safety principle

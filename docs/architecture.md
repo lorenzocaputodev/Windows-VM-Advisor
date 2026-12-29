@@ -54,7 +54,7 @@ Separate formatters produce:
 - `Details.json`
 - the compact console summary
 
-`src\core\output\Publish-AdvisorResults.ps1` resolves the results location, creates the archive folder, and publishes `latest` through a staging folder so a failed copy never leaves it empty.
+`src\core\output\Publish-AdvisorResults.ps1` resolves the results location, creates the archive folder, and publishes `latest` through a staging folder so a failed copy never leaves it empty. When `latest` is open in another program, the run still succeeds and points to its archive folder.
 
 ## Startup
 
@@ -62,7 +62,7 @@ Separate formatters produce:
 
 ## Unverifiable host state
 
-When a Windows check cannot be verified (for example the Hyper-V feature state without elevation), the collectors fall back to the safest boolean and the report adds an explanatory entry to `system_information.notes`. Secure Boot has a registry fallback that works without elevation.
+`src\core\rules\Get-SystemNotes.ps1` writes the entries of `system_information.notes`, also shown in the console: hardware data that Windows did not return, a run inside a virtual machine, missing elevation, and an unknown Hyper-V state. An unknown Hyper-V state is an `info` check, never `ok`. Secure Boot has a registry fallback that works without elevation.
 
 ## Design principles
 

@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- With 40 to 52 GB free the report is written instead of stopping with an error.
+- The VM drive is chosen by available space first, then by speed. USB drives come last and FAT32 drives are excluded.
+- Hyper-V is detected without elevation and with WSL 2 alone. An unknown state is no longer shown as disabled.
+- SLAT is no longer reported as missing when Hyper-V is active.
+- Inside a virtual machine the tool no longer says it is ready, and explains why.
+- 8 GB and 16 GB laptops with integrated graphics count with their full installed RAM.
+- Windows 11 needs at least 2 vCPU; Ubuntu LTS needs 2 vCPU and 6 GB, as in its official requirements.
+- The final window shows the best Windows option and the correct lightweight option.
+- The tool works from folders with `!`, `[ ]`, or accented letters, and when `latest` is open in another program.
+- 32-bit Windows is recognized in every language, and TPM 1.2 is no longer shown as 2.0.
+- A note says when Windows did not return hardware data.
+- `Details.json` matches its schema for FreeBSD and has no byte order mark.
+
+### Added
+- `installed_gb` and `hyperv_state_verified` in `Details.json`.
+
 ## 1.1.0
 
 ### Fixed

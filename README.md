@@ -26,7 +26,7 @@ A Windows tool that checks whether your PC is ready for virtual machines, ranks 
 **Requirements:** Windows 10 or 11 (x64) with the built-in Windows PowerShell 5.1. Nothing to install.
 
 1. Download the repository as a ZIP (or `git clone` it) and extract it.
-2. Run `Windows-VM-Advisor.bat`, ideally as administrator. Without elevation some checks (TPM, Hyper-V state) cannot be verified and the report says so.
+2. Run `Windows-VM-Advisor.bat`, ideally as administrator. Without elevation some checks (for example the TPM) may be incomplete, and the report says so.
 
 You can also launch it from PowerShell:
 
