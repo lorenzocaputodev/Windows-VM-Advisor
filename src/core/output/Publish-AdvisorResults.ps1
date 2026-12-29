@@ -67,7 +67,7 @@ function New-ArchiveResultsDirectory {
         [string]$BasePath
     )
 
-    if (-not (Test-Path $BasePath)) {
+    if (-not (Test-Path -LiteralPath $BasePath)) {
         New-Item -ItemType Directory -Path $BasePath -Force | Out-Null
     }
 
@@ -75,13 +75,13 @@ function New-ArchiveResultsDirectory {
     $candidatePath = Join-Path $BasePath $timestamp
     $suffix = 1
 
-    while (Test-Path $candidatePath) {
+    while (Test-Path -LiteralPath $candidatePath) {
         $candidatePath = Join-Path $BasePath ('{0}-{1}' -f $timestamp, $suffix)
         $suffix++
     }
 
     New-Item -ItemType Directory -Path $candidatePath | Out-Null
-    return (Resolve-Path $candidatePath).Path
+    return (Resolve-Path -LiteralPath $candidatePath).Path
 }
 
 function Publish-LatestResults {
@@ -93,7 +93,7 @@ function Publish-LatestResults {
         [string]$ResultsRoot
     )
 
-    if (-not (Test-Path $ResultsRoot)) {
+    if (-not (Test-Path -LiteralPath $ResultsRoot)) {
         New-Item -ItemType Directory -Path $ResultsRoot -Force | Out-Null
     }
 
@@ -135,5 +135,5 @@ function Publish-LatestResults {
         }
     }
 
-    return (Resolve-Path $latestDir).Path
+    return (Resolve-Path -LiteralPath $latestDir).Path
 }

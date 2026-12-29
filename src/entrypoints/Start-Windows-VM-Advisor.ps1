@@ -26,12 +26,12 @@ $helperPaths = @(
     (Join-Path $projectRoot 'src\core\output\ConvertTo-UserConsoleSummary.ps1')
 )
 
-if (-not (Test-Path $internalCliPath)) {
+if (-not (Test-Path -LiteralPath $internalCliPath)) {
     throw 'Internal CLI entry point was not found.'
 }
 
 foreach ($helperPath in $helperPaths) {
-    if (-not (Test-Path $helperPath)) {
+    if (-not (Test-Path -LiteralPath $helperPath)) {
         throw ('Required helper was not found: {0}' -f (Split-Path -Leaf $helperPath))
     }
 
@@ -60,11 +60,17 @@ if (-not $result -or -not $result.Report) {
     throw 'Windows-VM-Advisor did not return a valid result.'
 }
 
-$latestDir = Publish-LatestResults -ArchiveDir $archiveDir -ResultsRoot $resultsBasePath
-$consoleSummary = ConvertTo-UserConsoleSummary -Report $result.Report -ResultsPath $latestDir
+$resultsPath = try {
+    Publish-LatestResults -ArchiveDir $archiveDir -ResultsRoot $resultsBasePath
+}
+catch {
+    Write-Warning ('The "latest" folder could not be updated, probably because it is open in another program. This run is saved in the archive folder. Details: {0}' -f $_.Exception.Message)
+    $archiveDir
+}
+$consoleSummary = ConvertTo-UserConsoleSummary -Report $result.Report -ResultsPath $resultsPath
 
 if ($ResultsPathFile) {
-    Set-Content -LiteralPath $ResultsPathFile -Value $latestDir -Encoding ASCII
+    Set-Content -LiteralPath $ResultsPathFile -Value $resultsPath -Encoding Oem
 }
 
 Write-Output $consoleSummary

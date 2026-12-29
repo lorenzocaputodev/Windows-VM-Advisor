@@ -1,5 +1,5 @@
 @echo off
-setlocal EnableExtensions EnableDelayedExpansion
+setlocal EnableExtensions DisableDelayedExpansion
 
 pushd "%~dp0"
 
@@ -32,10 +32,12 @@ echo.
 if "%PS_EXIT%"=="0" (
     echo [SUCCESS] Windows-VM-Advisor completed successfully.
     if defined RESULTS_PATH (
+        setlocal EnableDelayedExpansion
         set /p "OPEN_RESULTS=Open the results folder now? [Y/N]: "
         if /i "!OPEN_RESULTS!"=="Y" (
             explorer.exe "!RESULTS_PATH!" >nul 2>&1
         )
+        endlocal
     )
 ) else (
     echo [FAILURE] Windows-VM-Advisor failed with exit code %PS_EXIT%.

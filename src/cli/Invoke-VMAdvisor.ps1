@@ -85,11 +85,11 @@ $userGoal = [pscustomobject]@{
     hypervisor_preference = $HypervisorPreference
 }
 
-if (-not (Test-Path $OutputDir)) {
+if (-not (Test-Path -LiteralPath $OutputDir)) {
     New-Item -ItemType Directory -Path $OutputDir | Out-Null
 }
 
-$resolvedOutputDir = (Resolve-Path $OutputDir).Path
+$resolvedOutputDir = (Resolve-Path -LiteralPath $OutputDir).Path
 $systemNotes = New-Object System.Collections.Generic.List[string]
 if (-not (Test-IsAdmin)) {
     $systemNotes.Add('This run was not elevated, so some Windows feature checks may be incomplete.')
@@ -152,10 +152,10 @@ $recommendationsText = ConvertTo-IsoRecommendationsText -Report $report
 $profilesText = ConvertTo-VMProfilesText -Report $report
 
 [System.IO.File]::WriteAllText($detailsPath, $detailsText, (New-Object System.Text.UTF8Encoding $false))
-$systemInfoText | Set-Content -Path $systemInfoPath -Encoding UTF8
-$readinessText | Set-Content -Path $readinessPath -Encoding UTF8
-$recommendationsText | Set-Content -Path $recommendationsPath -Encoding UTF8
-$profilesText | Set-Content -Path $profilesPath -Encoding UTF8
+$systemInfoText | Set-Content -LiteralPath $systemInfoPath -Encoding UTF8
+$readinessText | Set-Content -LiteralPath $readinessPath -Encoding UTF8
+$recommendationsText | Set-Content -LiteralPath $recommendationsPath -Encoding UTF8
+$profilesText | Set-Content -LiteralPath $profilesPath -Encoding UTF8
 
 Write-InternalLog -Message ('Details written to {0}' -f $detailsPath)
 Write-InternalLog -Message ('System information written to {0}' -f $systemInfoPath)
