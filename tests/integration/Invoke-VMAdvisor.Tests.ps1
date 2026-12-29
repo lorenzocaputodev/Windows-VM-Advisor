@@ -2,12 +2,18 @@ Describe 'Windows-VM-Advisor integration' {
     BeforeAll {
         . (Join-Path $PSScriptRoot '..\..\src\core\util\Get-ToolVersion.ps1')
         $canonicalVersion = Get-ToolVersion
+        $script:workRoot = Join-Path $env:TEMP ('vmadv-integration-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $script:workRoot -Force | Out-Null
+    }
+
+    AfterAll {
+        Remove-Item -LiteralPath $script:workRoot -Recurse -Force -ErrorAction SilentlyContinue
     }
 
     It 'writes archive and latest results from the PowerShell entrypoint' {
         $projectRoot = Join-Path $PSScriptRoot '..\..'
         $scriptPath = Join-Path $projectRoot 'src\entrypoints\Start-Windows-VM-Advisor.ps1'
-        $resultsRoot = Join-Path $env:TEMP ('windows-vm-advisor-results-' + [guid]::NewGuid().ToString('N'))
+        $resultsRoot = Join-Path $script:workRoot 'results'
 
         $output = & $scriptPath -ResultsRoot $resultsRoot | Out-String
         $archiveRoot = Join-Path $resultsRoot 'archive'
@@ -130,7 +136,7 @@ Describe 'Windows-VM-Advisor integration' {
 
     It 'returns a structured result from the internal CLI when PassThru is used' {
         $scriptPath = Join-Path $PSScriptRoot '..\..\src\cli\Invoke-VMAdvisor.ps1'
-        $outputDir = Join-Path $env:TEMP ('windows-vm-advisor-internal-' + [guid]::NewGuid().ToString('N'))
+        $outputDir = Join-Path $script:workRoot 'internal'
 
         $result = & $scriptPath -GuestPreference auto -Mode balanced -OutputDir $outputDir -PassThru -Quiet
 
@@ -156,7 +162,7 @@ Describe 'Windows-VM-Advisor integration' {
     It 'launches successfully through the BAT wrapper and forwards arguments' {
         $projectRoot = Join-Path $PSScriptRoot '..\..'
         $scriptPath = Join-Path $projectRoot 'Windows-VM-Advisor.bat'
-        $resultsRoot = Join-Path $env:TEMP ('windows-vm-advisor-bat-' + [guid]::NewGuid().ToString('N'))
+        $resultsRoot = Join-Path $script:workRoot 'bat'
 
         $output = & cmd.exe /c ('(echo N& echo.) | "{0}" -Guest linux -Mode performance -Hypervisor virtualbox -ResultsRoot "{1}"' -f $scriptPath, $resultsRoot) | Out-String
         $exitCode = $LASTEXITCODE
