@@ -82,4 +82,21 @@ Describe 'Get-TPMInfo' {
         $result.tpm_ready | Should -BeFalse
         $result.tpm_version | Should -Be '2.0'
     }
+
+    It 'does not report TPM 1.2 as 2.0 when Get-Tpm fills the 2.0 field with a message' {
+        Mock Test-CommandAvailable { $Name -eq 'Get-Tpm' }
+        Mock Get-Tpm {
+            [pscustomobject]@{
+                TpmPresent                = $true
+                TpmReady                  = $true
+                SpecVersion               = $null
+                ManufacturerVersionFull20 = 'Not Supported for TPM 1.2'
+            }
+        }
+        Mock Get-SafeCimInstance {
+            [pscustomobject]@{ IsEnabled_InitialValue = $true; IsActivated_InitialValue = $true; SpecVersion = '1.2, 2, 3' }
+        }
+
+        (Get-TPMInfo).tpm_version | Should -Be '1.2'
+    }
 }

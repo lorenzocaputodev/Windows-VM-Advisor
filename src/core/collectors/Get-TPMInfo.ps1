@@ -31,7 +31,7 @@ function Get-TPMInfo {
                 $ready = [bool]$tpm.TpmReady
 
                 $version = Get-NormalizedTpmVersion -Value ([string]$tpm.SpecVersion)
-                if ($version -eq 'Unknown' -and $tpm.ManufacturerVersionFull20) {
+                if ($version -eq 'Unknown' -and [string]$tpm.ManufacturerVersionFull20 -match '^\d') {
                     $version = '2.0'
                 }
             }
