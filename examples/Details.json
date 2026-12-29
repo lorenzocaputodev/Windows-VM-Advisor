@@ -80,6 +80,7 @@
                                                },
                                "windows_features":  {
                                                         "hyperv_enabled":  false,
+                                                        "hyperv_state_verified":  true,
                                                         "memory_integrity_enabled":  false,
                                                         "device_guard_available":  true
                                                     },

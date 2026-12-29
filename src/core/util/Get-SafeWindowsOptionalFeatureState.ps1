@@ -17,6 +17,15 @@ function Get-SafeWindowsOptionalFeatureState {
         }
     }
 
+    $cimFeature = Get-SafeCimInstance -ClassName 'Win32_OptionalFeature' -Filter ("Name = '{0}'" -f $FeatureName) -First
+    if ($cimFeature) {
+        switch ([int]$cimFeature.InstallState) {
+            1 { return 'Enabled' }
+            2 { return 'Disabled' }
+            3 { return 'Disabled' }
+        }
+    }
+
     $dismOutput = Invoke-SafeNativeCommand -FilePath 'dism.exe' -Arguments @('/Online', '/Get-FeatureInfo', ("/FeatureName:{0}" -f $FeatureName))
     if ($dismOutput) {
         $stateMatch = [regex]::Match($dismOutput, '(?im)^\s*State\s*:\s*(.+?)\s*$')

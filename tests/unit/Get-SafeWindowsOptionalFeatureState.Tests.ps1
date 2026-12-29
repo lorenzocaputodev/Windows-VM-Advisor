@@ -3,6 +3,7 @@ Describe 'Get-SafeWindowsOptionalFeatureState' {
         $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
         . (Join-Path $projectRoot 'src\core\util\Test-CommandAvailable.ps1')
         . (Join-Path $projectRoot 'src\core\util\Invoke-SafeNativeCommand.ps1')
+        . (Join-Path $projectRoot 'src\core\util\Get-SafeCimInstance.ps1')
         . (Join-Path $projectRoot 'src\core\util\Get-SafeWindowsOptionalFeatureState.ps1')
     }
 
@@ -56,5 +57,20 @@ State : Disabled
         Mock Invoke-SafeNativeCommand { 'No useful state here' }
 
         Get-SafeWindowsOptionalFeatureState -FeatureName 'Microsoft-Hyper-V-All' | Should -Be 'Unknown'
+    }
+
+    It 'reads the state through CIM when the cmdlet needs elevation (InstallState <InstallState>)' -ForEach @(
+        @{ InstallState = 1; Expected = 'Enabled' }
+        @{ InstallState = 2; Expected = 'Disabled' }
+        @{ InstallState = 3; Expected = 'Disabled' }
+        @{ InstallState = 4; Expected = 'Unknown' }
+    ) {
+        $fakeFeature = [pscustomobject]@{ InstallState = $InstallState }
+        Mock Test-CommandAvailable { $true }
+        Mock Get-WindowsOptionalFeature { throw 'The requested operation requires elevation.' }
+        Mock Get-SafeCimInstance { $fakeFeature }
+        Mock Invoke-SafeNativeCommand { $null }
+
+        Get-SafeWindowsOptionalFeatureState -FeatureName 'Microsoft-Hyper-V-All' | Should -Be $Expected
     }
 }

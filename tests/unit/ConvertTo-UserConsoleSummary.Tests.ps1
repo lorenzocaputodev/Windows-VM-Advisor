@@ -49,6 +49,7 @@ Describe 'ConvertTo-UserConsoleSummary' {
                 }
                 windows_features = [pscustomobject]@{
                     hyperv_enabled           = $false
+                    hyperv_state_verified    = $true
                     memory_integrity_enabled = $false
                     device_guard_available   = $true
                 }

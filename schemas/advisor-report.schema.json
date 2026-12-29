@@ -232,11 +232,13 @@
           "type": "object",
           "required": [
             "hyperv_enabled",
+            "hyperv_state_verified",
             "memory_integrity_enabled",
             "device_guard_available"
           ],
           "properties": {
             "hyperv_enabled": { "type": "boolean" },
+            "hyperv_state_verified": { "type": "boolean" },
             "memory_integrity_enabled": { "type": "boolean" },
             "device_guard_available": { "type": "boolean" }
           }

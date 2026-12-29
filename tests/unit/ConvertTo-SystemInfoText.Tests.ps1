@@ -88,6 +88,7 @@ Describe 'ConvertTo-SystemInfoText' {
                     windows_features = [pscustomobject]@{
                         device_guard_available   = $true
                         hyperv_enabled           = $false
+                        hyperv_state_verified    = $true
                         memory_integrity_enabled = $false
                     }
                     notes = @()

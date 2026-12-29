@@ -80,4 +80,12 @@ Describe 'Get-VMReadiness' {
         $result.state | Should -Be 'not_ready'
         ($result.blockers -contains 'Hardware virtualization appears disabled in BIOS or UEFI.') | Should -BeTrue
     }
+
+    It 'does not declare Hyper-V disabled when its state is unknown' {
+        $result = Get-VMReadiness -HostProfile (Get-HostFixture -Name 'host-high-end') -HypervisorProfile (New-HypervisorProfile -HyperVStateVerified $false)
+
+        $check = @($result.checks | Where-Object { $_.id -eq 'hyperv' })[0]
+        $check.status | Should -Be 'info'
+        $check.details | Should -Match 'could not be verified'
+    }
 }

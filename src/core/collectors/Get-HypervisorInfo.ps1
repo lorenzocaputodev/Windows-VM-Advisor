@@ -56,9 +56,6 @@ function Get-HypervisorInfo {
         $virtualBoxInstalled = [bool](@($virtualBoxPathCandidates | Where-Object { Test-Path $_ }).Count -gt 0)
     }
 
-    $hyperVState = Get-SafeWindowsOptionalFeatureState -FeatureName 'Microsoft-Hyper-V-All'
-    $hyperVEnabled = ($hyperVState -eq 'Enabled')
-    $hyperVStateVerified = ($hyperVState -ne 'Unknown')
 
     try {
         $dg = Get-SafeCimInstance -Namespace 'root\Microsoft\Windows\DeviceGuard' -ClassName 'Win32_DeviceGuard' -First
@@ -85,6 +82,18 @@ function Get-HypervisorInfo {
             $deviceGuardAvailable = $true
         }
     }
+
+    $hyperVState = Get-SafeWindowsOptionalFeatureState -FeatureName 'Microsoft-Hyper-V-All'
+    $hyperVEnabled = ($hyperVState -eq 'Enabled') -or
+        ((Get-SafeWindowsOptionalFeatureState -FeatureName 'VirtualMachinePlatform') -eq 'Enabled')
+    if (-not $hyperVEnabled -and -not $memoryIntegrityEnabled) {
+        $computerSystem = Get-SafeCimInstance -ClassName 'Win32_ComputerSystem' -First
+        if ($computerSystem -and -not (Test-VirtualMachineHost -ComputerSystem $computerSystem)) {
+            $hypervisorPresent = $computerSystem.PSObject.Properties['HypervisorPresent']
+            $hyperVEnabled = [bool]($hypervisorPresent -and $hypervisorPresent.Value -eq $true)
+        }
+    }
+    $hyperVStateVerified = $hyperVEnabled -or ($hyperVState -ne 'Unknown')
 
     [pscustomobject]@{
         vmware_workstation_installed = $vmwareInstalled

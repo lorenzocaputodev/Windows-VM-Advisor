@@ -151,8 +151,11 @@ function Get-VMReadiness {
     }
 
     if ($HypervisorProfile.hyperv_enabled) {
-        Add-UniqueText -List $limitations -Text 'Hyper-V is enabled and may reduce compatibility or performance for some desktop hypervisors.'
-        Add-Check -Id 'hyperv' -Label 'Hyper-V' -Status 'warning' -Details 'Hyper-V is enabled.'
+        Add-UniqueText -List $limitations -Text 'Hyper-V or a feature built on it (such as WSL 2) is active and may reduce compatibility or performance for some desktop hypervisors.'
+        Add-Check -Id 'hyperv' -Label 'Hyper-V' -Status 'warning' -Details 'Hyper-V or a feature built on it (such as WSL 2) is active.'
+    }
+    elseif (-not $HypervisorProfile.hyperv_state_verified) {
+        Add-Check -Id 'hyperv' -Label 'Hyper-V' -Status 'info' -Details 'The Hyper-V state could not be verified. Run the tool as administrator to check it.'
     }
     else {
         Add-Check -Id 'hyperv' -Label 'Hyper-V' -Status 'ok' -Details 'Hyper-V is disabled.'

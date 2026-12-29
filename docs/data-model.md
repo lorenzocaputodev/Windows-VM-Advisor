@@ -101,7 +101,8 @@ When present it contains the same fields as `system_information.storage.drives[]
 
 ### system_information.windows_features
 
-- `hyperv_enabled`
+- `hyperv_enabled`: Hyper-V, or a feature built on it such as WSL 2, is active
+- `hyperv_state_verified`: `false` when Windows did not let the tool read the state
 - `memory_integrity_enabled`
 - `device_guard_available`
 

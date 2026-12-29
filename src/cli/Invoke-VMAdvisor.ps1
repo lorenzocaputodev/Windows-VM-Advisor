@@ -96,7 +96,7 @@ if (-not (Test-IsAdmin)) {
 }
 
 if (-not $hypervisorInfo.hyperv_state_verified) {
-    $systemNotes.Add('The Hyper-V feature state could not be verified, so it is reported as disabled.')
+    $systemNotes.Add('The Hyper-V state could not be verified. Run the tool as administrator to check it.')
 }
 
 $systemInformation = [pscustomobject]@{
@@ -116,6 +116,7 @@ $systemInformation = [pscustomobject]@{
     }
     windows_features = [pscustomobject]@{
         hyperv_enabled           = [bool]$hypervisorInfo.hyperv_enabled
+        hyperv_state_verified    = [bool]$hypervisorInfo.hyperv_state_verified
         memory_integrity_enabled = [bool]$hypervisorInfo.memory_integrity_enabled
         device_guard_available   = [bool]$hypervisorInfo.device_guard_available
     }

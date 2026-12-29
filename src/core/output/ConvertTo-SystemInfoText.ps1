@@ -10,7 +10,7 @@ function ConvertTo-SystemInfoText {
     $vmwareText = if ($system.hypervisors.vmware_workstation_installed) { 'Installed' } else { 'Not detected' }
     $virtualBoxText = if ($system.hypervisors.virtualbox_installed) { 'Installed' } else { 'Not detected' }
     $deviceGuardText = if ($system.windows_features.device_guard_available) { 'Detected' } else { 'Not detected' }
-    $hyperVText = if ($system.windows_features.hyperv_enabled) { 'Enabled' } else { 'Disabled' }
+    $hyperVText = if ($system.windows_features.hyperv_enabled) { 'Enabled' } elseif ($system.windows_features.hyperv_state_verified) { 'Disabled' } else { 'Not verified' }
     $memoryIntegrityText = if ($system.windows_features.memory_integrity_enabled) { 'Enabled' } else { 'Disabled' }
     $virtSupportedText = if ($system.cpu.virtualization_supported) { 'Yes' } else { 'No' }
     $virtFirmwareText = if ($system.cpu.virtualization_enabled_in_firmware) { 'Yes' } else { 'No' }

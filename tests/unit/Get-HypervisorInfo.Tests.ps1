@@ -5,6 +5,7 @@ Describe 'Get-HypervisorInfo' {
         . (Join-Path $projectRoot 'src\core\util\Get-SafeRegistryValue.ps1')
         . (Join-Path $projectRoot 'src\core\util\Get-SafeWindowsOptionalFeatureState.ps1')
         . (Join-Path $projectRoot 'src\core\util\Get-SafeCimInstance.ps1')
+        . (Join-Path $projectRoot 'src\core\util\Test-VirtualMachineHost.ps1')
         . (Join-Path $projectRoot 'src\core\collectors\Get-HypervisorInfo.ps1')
     }
 

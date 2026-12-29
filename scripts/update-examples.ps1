@@ -33,6 +33,7 @@ $hypervisorProfile = [pscustomobject]@{
     vmware_workstation_installed = [bool]$system.hypervisors.vmware_workstation_installed
     virtualbox_installed         = [bool]$system.hypervisors.virtualbox_installed
     hyperv_enabled               = [bool]$system.windows_features.hyperv_enabled
+    hyperv_state_verified        = [bool]$system.windows_features.hyperv_state_verified
     memory_integrity_enabled     = [bool]$system.windows_features.memory_integrity_enabled
     device_guard_available       = [bool]$system.windows_features.device_guard_available
 }

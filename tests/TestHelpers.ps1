@@ -32,6 +32,7 @@ function New-HypervisorProfile {
         [bool]$VmwareInstalled = $false,
         [bool]$VirtualBoxInstalled = $false,
         [bool]$HyperVEnabled = $false,
+        [bool]$HyperVStateVerified = $true,
         [bool]$MemoryIntegrityEnabled = $false,
         [bool]$DeviceGuardAvailable = $true
     )
@@ -40,6 +41,7 @@ function New-HypervisorProfile {
         vmware_workstation_installed = $VmwareInstalled
         virtualbox_installed         = $VirtualBoxInstalled
         hyperv_enabled               = $HyperVEnabled
+        hyperv_state_verified        = $HyperVStateVerified
         memory_integrity_enabled     = $MemoryIntegrityEnabled
         device_guard_available       = $DeviceGuardAvailable
     }
