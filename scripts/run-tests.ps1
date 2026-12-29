@@ -36,7 +36,8 @@ if (-not `$result) { throw 'Pester did not return a result object.' }
 `$failedCount = 0
 if (`$result.PSObject.Properties.Name -contains 'FailedCount') { `$failedCount += [int]`$result.FailedCount }
 if (`$result.PSObject.Properties.Name -contains 'FailedBlocksCount') { `$failedCount += [int]`$result.FailedBlocksCount }
-if (`$failedCount -gt 0) { exit 1 }
+if (`$result.PSObject.Properties.Name -contains 'FailedContainersCount') { `$failedCount += [int]`$result.FailedContainersCount }
+if (`$failedCount -gt 0 -or [string]`$result.Result -ne 'Passed') { exit 1 }
 "@
 
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $command | Out-Host
